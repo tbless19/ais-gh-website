@@ -318,6 +318,34 @@ document.getElementById('contactForm').addEventListener('submit', function(e) {
         }, 3000);
     }, 1500);
 });
+// Contact Form Submission with Fetch API
+const form = document.getElementById("contactForm");
+if (form) {
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+
+    const data = new FormData(form);
+
+    try {
+      const res = await fetch(form.action, {
+        method: "POST",
+        body: data,
+        headers: { "Accept": "application/json" }
+      });
+
+      if (res.ok) {
+        alert("Message sent successfully. Thank you!");
+        form.reset();
+      } else {
+        const payload = await res.json().catch(() => ({}));
+        alert(payload?.error || "Message could not be sent. Please try again.");
+      }
+    } catch (err) {
+      alert("Network error. Please try again.");
+    }
+  });
+}
+
 
 // Add smooth scroll offset for fixed header
 function scrollToSection(sectionId) {
