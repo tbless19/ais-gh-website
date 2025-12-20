@@ -245,8 +245,12 @@
                 <div class="contact-form">
                     <h3>Send us a Message</h3>
                     <form id="contactForm"
-                          action="https://formspree.io/f/xzdpdyvd"
-                          method="POST">
+                        action="https://formspree.io/f/xzdpdyvd"
+                        method="POST"
+                        accept-charset="UTF-8">
+                        <input type="hidden" name="_subject" value="New message from k-ais.org website" />
+                        <!-- Honeypot (spam trap) -->
+                        <input type="text" name="_gotcha" style="display:none" tabindex="-1" autocomplete="off">
                         <div class="form-row">
                             <div class="form-group">
                                 <label for="firstName">First Name *</label>
