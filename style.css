@@ -202,7 +202,12 @@ body {
 
 .btn-primary {
     background: white;
-    color: var(--mauve);
+    color: var(--mauve);.btn-secondary {
+    background: transparent;
+    color: white;
+    border: 2px solid white;
+}
+
 }
 
 .btn-primary:hover {
@@ -221,6 +226,39 @@ body {
     color: var(--green);
     transform: translateY(-2px);
 }
+
+.vn {
+    padding: 0.6rem 1.2rem; 
+    margin-top: 1.2rem;
+    border-radius: 22px;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-decoration: none;
+    display: inline-block;
+    border: 2px solid rgba(159, 122, 234, 0.8);
+}
+
+/* Default state */
+.vn-secondary {
+    background: linear-gradient(
+        135deg,
+        rgba(159, 122, 234, 0.85) 0%,
+        rgba(56, 161, 105, 0.85) 100%
+    );
+    color: white;
+    border-color: rgba(159, 122, 234, 0.85);
+}
+
+/* Hover state */
+.vn-secondary:hover {
+    background: white;
+    color: rgba(159, 122, 234, 0.95); /* readable on white */
+    border-color: rgba(56, 161, 105, 0.95);
+    transform: translateY(-2px);
+}
+
 
 /* Slideshow Navigation */
 .slideshow-nav {
@@ -537,6 +575,38 @@ body {
     color: var(--text-light);
     font-size: 0.95rem;
 }
+
+/* Vacancies Section */
+.vacancies {
+  padding: 4rem 0;
+  padding-top: 7rem;
+}
+
+.vacancy-card {
+  background: #fff;
+  padding: 2rem;
+  border-radius: 12px;
+  margin-bottom: 2rem;
+  box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+}
+
+.vacancy-card h3 {
+  margin-bottom: 1rem;
+}
+
+.vacancy-card ul {
+  margin-left: 1.2rem;
+}
+
+.vacancy-card li {
+  margin-bottom: 0.5rem;
+}
+
+.vacancy-apply {
+  text-align: center;
+  margin-top: 3rem;
+}
+
 
 /* Contact Section */
 .contact {
