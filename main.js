@@ -1,4 +1,4 @@
-/* Palace Senior High School — site behaviour */
+/* Palace Senior High School — site behaviour + motion */
 
 const HERO_IMAGES = [
   "images/campus-1.jpg",
@@ -42,17 +42,140 @@ const GALLERY = {
   }
 };
 
+const prefersReducedMotion = () =>
+  window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 document.addEventListener("DOMContentLoaded", () => {
   const yearEl = document.getElementById("year");
   if (yearEl) yearEl.textContent = String(new Date().getFullYear());
 
+  injectMotionChrome();
+  initPageEnter();
+  initPageTransitions();
+  initScrollProgress();
   initHeader();
   initMobileNav();
   initHero();
   initReveal();
   initGallery();
   initContactForm();
+  initParallaxGraphics();
 });
+
+function injectMotionChrome() {
+  if (prefersReducedMotion()) return;
+
+  if (!document.querySelector(".scroll-progress")) {
+    const bar = document.createElement("div");
+    bar.className = "scroll-progress";
+    bar.setAttribute("aria-hidden", "true");
+    document.body.prepend(bar);
+  }
+
+  if (!document.querySelector(".page-transition")) {
+    const overlay = document.createElement("div");
+    overlay.className = "page-transition";
+    overlay.setAttribute("aria-hidden", "true");
+    overlay.innerHTML = `
+      <div class="page-transition__panel">
+        <div class="page-transition__brand">
+          <img src="images/pshs-logo.png" alt="">
+          <span>Palace Senior High School</span>
+          <small>Ever Faithful · Ever Sure</small>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(overlay);
+  }
+
+  document.querySelectorAll(".hero, .page-hero").forEach((host) => {
+    if (host.querySelector(".graphic-layer")) return;
+    const layer = document.createElement("div");
+    layer.className = "graphic-layer";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = `
+      <div class="graphic-grid"></div>
+      <div class="graphic-orb graphic-orb--one"></div>
+      <div class="graphic-orb graphic-orb--two"></div>
+      <div class="graphic-orb graphic-orb--three"></div>
+      <div class="graphic-ring graphic-ring--lg"></div>
+      <div class="graphic-ring graphic-ring--sm"></div>
+    `;
+    host.appendChild(layer);
+  });
+}
+
+function initPageEnter() {
+  requestAnimationFrame(() => {
+    document.body.classList.add("is-ready");
+    document.querySelectorAll(".section-label").forEach((label, i) => {
+      setTimeout(() => label.classList.add("is-drawn"), 400 + i * 80);
+    });
+  });
+}
+
+function initPageTransitions() {
+  if (prefersReducedMotion()) return;
+
+  const overlay = document.querySelector(".page-transition");
+  if (!overlay) return;
+
+  const sameOriginHtml = (href) => {
+    try {
+      const url = new URL(href, window.location.href);
+      if (url.origin !== window.location.origin) return false;
+      if (url.hash && url.pathname === window.location.pathname) return false;
+      return /\.html?$|\/$/.test(url.pathname) || url.pathname.split("/").pop() === "";
+    } catch (_) {
+      return false;
+    }
+  };
+
+  const navigateWithTransition = (href) => {
+    document.body.classList.add("is-leaving");
+    overlay.classList.add("is-active", "is-covering");
+    window.setTimeout(() => {
+      window.location.href = href;
+    }, 620);
+  };
+
+  document.addEventListener("click", (e) => {
+    const link = e.target.closest("a[href]");
+    if (!link) return;
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || link.target === "_blank") return;
+
+    const href = link.getAttribute("href");
+    if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("tel:")) return;
+    if (!sameOriginHtml(href)) return;
+
+    e.preventDefault();
+    navigateWithTransition(link.href);
+  });
+
+  window.addEventListener("pageshow", (event) => {
+    if (event.persisted) {
+      overlay.classList.remove("is-active", "is-covering", "is-revealing");
+      document.body.classList.remove("is-leaving");
+      document.body.classList.add("is-ready");
+    }
+  });
+}
+
+function initScrollProgress() {
+  const bar = document.querySelector(".scroll-progress");
+  if (!bar) return;
+
+  const update = () => {
+    const doc = document.documentElement;
+    const max = doc.scrollHeight - doc.clientHeight;
+    const progress = max > 0 ? (window.scrollY / max) * 100 : 0;
+    bar.style.width = `${progress}%`;
+  };
+
+  update();
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+}
 
 function initHeader() {
   const header = document.getElementById("siteHeader");
@@ -120,7 +243,6 @@ function initHero() {
 
   let current = 0;
   let timer;
-
   const dots = nav ? Array.from(nav.querySelectorAll(".hero-dot")) : [];
 
   function goTo(index) {
@@ -138,7 +260,7 @@ function initHero() {
 
   function restart() {
     clearInterval(timer);
-    timer = setInterval(next, 5500);
+    if (!prefersReducedMotion()) timer = setInterval(next, 5500);
   }
 
   restart();
@@ -148,7 +270,20 @@ function initReveal() {
   const items = document.querySelectorAll(".reveal");
   if (!items.length) return;
 
-  if (!("IntersectionObserver" in window)) {
+  items.forEach((el, index) => {
+    const siblings = el.parentElement
+      ? Array.from(el.parentElement.children).filter((child) => child.classList.contains("reveal"))
+      : [];
+    const localIndex = siblings.indexOf(el);
+    const delay = Math.max(localIndex, 0) * 90;
+    el.style.setProperty("--reveal-delay", `${delay}ms`);
+
+    if (index % 5 === 1) el.classList.add("reveal-left");
+    if (index % 5 === 2) el.classList.add("reveal-right");
+    if (index % 5 === 3) el.classList.add("reveal-scale");
+  });
+
+  if (!("IntersectionObserver" in window) || prefersReducedMotion()) {
     items.forEach((el) => el.classList.add("visible"));
     return;
   }
@@ -166,6 +301,40 @@ function initReveal() {
   );
 
   items.forEach((el) => observer.observe(el));
+}
+
+function initParallaxGraphics() {
+  if (prefersReducedMotion()) return;
+
+  const layers = document.querySelectorAll(".graphic-layer");
+  if (!layers.length) return;
+
+  let ticking = false;
+
+  const update = () => {
+    const y = window.scrollY;
+    layers.forEach((layer) => {
+      const host = layer.parentElement;
+      if (!host) return;
+      const rect = host.getBoundingClientRect();
+      const offset = (rect.top + rect.height / 2 - window.innerHeight / 2) * -0.04;
+      layer.style.transform = `translate3d(0, ${offset + y * 0.01}px, 0)`;
+    });
+    ticking = false;
+  };
+
+  window.addEventListener(
+    "scroll",
+    () => {
+      if (!ticking) {
+        window.requestAnimationFrame(update);
+        ticking = true;
+      }
+    },
+    { passive: true }
+  );
+
+  update();
 }
 
 function initGallery() {
